@@ -89,4 +89,48 @@ createdb -U postgres tasks_lab
 
 `go run ./cmd/task-http`
 
+### NEW: П/Р Сделана:
+## Запуск Gin-сервера
+`go run ./cmd/task-gin`
+
+## Таблица маршрутов:
+
+|Метод | Путь | Успех | Ошибки|
+|------|------|------|------|
+|GET	| /health |	200 {"status":"ok"} | — |
+|GET	| /api/v1/tasks | 200 массив всех задач ([], если пусто)| — |
+|GET	| /api/v1/tasks?status=new | 200 отфильтрованный массив (new/done)|	400 invalid status |
+|GET	| /api/v1/tasks/:id	| 200 одна задача |	400 invalid id, 404 task not found |
+|POST	| /api/v1/tasks | 201 созданная задача |	400, 413, 415 |
+|любой	| неизвестный путь	| —	|404 {"error":"not found"} |
+|неверный | существующий путь | — | 405 {"error":"method not allowed"} |
+|GET | /api/v1/tasks?priority=2 | 200 отфильтрованный массив | 400 invalid priority |
+
+Формат ошибок: {"error":"..."}.
+
+## Ошибочные запросы:
+
+# Лишнее поле id:
+curl.exe -i -X POST http://127.0.0.1:8080/api/v1/tasks `
+  -H "Content-Type: application/json" -d '{"id":10,"title":"X","priority":2}'
+
+# Неверный Content-Type:
+curl.exe -i -X POST http://127.0.0.1:8080/api/v1/tasks `
+  -H "Content-Type: text/plain" -d '{}'
+
+# Неподдерживаемый метод:
+curl.exe -i -X DELETE http://127.0.0.1:8080/api/v1/tasks
+
+# Пустое/пробельное название:
+curl.exe -i -X POST http://127.0.0.1:8080/api/v1/tasks `
+  -H "Content-Type: application/json" -d '{"title":"   ","priority":2}'
+
+# D не является числом:
+curl.exe -i http://127.0.0.1:8080/api/v1/tasks/abc
+
+## Почему после перезапуска задачи исчезают
+
+`Хранилище Store хранит задачи только в оперативной памяти процесса тк Go-срез под защитой sync.RWMutex. Оно не пишет данные ни в PostgreSQL, ни в файл. При остановке или перезапуске процесса память освобождается, Store создаётся заново пустым, поэтому GET /api/v1/tasks снова возвращает []`
+
+
 
