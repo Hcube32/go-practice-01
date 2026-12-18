@@ -69,6 +69,19 @@ NEW: П/Р №6:
 В терминале VS Code:
 createdb -U postgres tasks_lab
 
+NEW: П/Р №7 сделана:
+## Запуск task-db
+1. Применить sql-схему из П/Р № 6 к базе `tasks_lab`.
+2. Указать DSN:
+   `$env:TASKS_DSN = 'host=0.0.0.0 port=5433 user=postgres password=5432 dbname=tasks_lab sslmode=disable`
+3. Команды:
+   - `go run ./cmd/task-db projects`
+   - `go run ./cmd/task-db list`
+   - `go run ./cmd/task-db by-project <id>`
+   - `go run ./cmd/task-db get <id>`
+   - `go run ./cmd/task-db create <projectID> "<title>" <priority>`
+   - `go run ./cmd/task-db complete <id>`
+   - `go run ./cmd/task-db delete <id>`
 
 
 
